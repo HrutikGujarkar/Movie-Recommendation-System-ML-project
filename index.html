@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Movie Recommendation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+
+    h1 {
+      color: #00ffc8;
+    }
+
+    form {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 300px;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px;
+      border: none;
+      background-color: #00ffc8;
+      color: #000;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .result {
+      margin-top: 30px;
+      width: 300px;
+      text-align: center;
+    }
+
+    .error {
+      color: #ff4d4d;
+    }
+
+    ul {
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      background: #1f1f1f;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Movie Recommendation System</h1>
+  <form id="recommendForm">
+    <input type="text" id="movieInput" placeholder="Enter movie name e.g. Batman" required />
+    <button type="submit">Get Recommendations</button>
+  </form>
+
+  <div class="result" id="result"></div>
+
+  <script>
+    document.getElementById('recommendForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const movieName = document.getElementById('movieInput').value.trim();
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = ''; 
+
+      try {
+        const response = await fetch('http://127.0.0.1:5000/recommend', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ movie: movieName })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          resultDiv.innerHTML = `<p class="error">${data.error}</p>`;
+          return;
+        }
+
+        let html = `<h3>Recommendations for "${data.movie}":</h3><ul>`;
+        data.recommendations.forEach(movie => {
+          html += `<li>${movie}</li>`;
+        });
+        html += '</ul>';
+        resultDiv.innerHTML = html;
+
+      } catch (error) {
+        resultDiv.innerHTML = `<p class="error">Error connecting to API. Please try again later.</p>`;
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
